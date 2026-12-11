@@ -6,34 +6,37 @@ Motor independente para descobrir, normalizar e distribuir metadados públicos d
 
 - [x] Repositório independente criado.
 - [x] Consulta pública da API Legacy testada manualmente no navegador.
-- [x] Campos de título, ID, duração, URL, miniatura e canal observados no retorno.
-- [x] Primeiro endpoint proxy preparado para implantação na Vercel.
-- [ ] Validar o endpoint publicado na Vercel.
-- [ ] Testar o player oficial incorporado.
+- [x] Interface responsiva de pesquisa e cards.
+- [x] Endpoint serverless para pesquisar e normalizar metadados.
+- [x] Cards abrem a página original do vídeo no Dailymotion em nova aba.
+- [ ] Validar a experiência de abertura em diferentes dispositivos.
 - [ ] Implementar persistência, cache e atualização incremental.
 - [ ] Adicionar filtros editoriais para filmes, séries, desenhos e documentários.
 
-## Arquitetura inicial
+## Arquitetura
 
-- `api/videos.js`: endpoint serverless que consulta o catálogo público e normaliza os resultados.
+- `index.html`: estrutura da interface.
+- `style.css`: aparência responsiva dos cards e da página.
+- `app.js`: pesquisa, paginação e navegação para os vídeos originais.
+- `api/videos.js`: endpoint serverless que consulta o catálogo público.
 - `docs/architecture.md`: arquitetura, limites e regras de integração.
-- `package.json`: metadados e comandos do projeto.
-- `.gitignore`: arquivos locais que não devem entrar no Git.
 
-## Endpoint após implantação na Vercel
+## Endpoint
 
 ```text
 GET /api/videos?q=filmes&limit=10&page=1
 ```
 
-Parâmetros:
-- `q`: termo de pesquisa (obrigatório).
-- `limit`: 1 a 100 (padrão 20).
-- `page`: página a consultar (padrão 1).
+O endpoint retorna metadados. Ao tocar em um card, o aplicativo abre a página original do vídeo em uma nova aba. A reprodução ocorre no site/aplicativo do Dailymotion, sujeita à disponibilidade e às permissões do conteúdo.
 
-O endpoint devolve somente metadados e um endereço de incorporação sugerido. A reprodução precisa ser validada separadamente no player oficial.
+## Segurança e direitos
 
-## Desenvolvimento local
+- O motor não baixa nem armazena arquivos de vídeo.
+- Vídeo público não significa autorização automática para redistribuição.
+- Restrições de incorporação, disponibilidade, território e direitos devem ser respeitadas.
+- O catálogo deve ser filtrado e moderado antes de ser exibido aos usuários.
+
+## Desenvolvimento
 
 Requer Node.js 18 ou superior.
 
@@ -42,16 +45,4 @@ npm install
 npm run dev
 ```
 
-O comando de desenvolvimento usa a Vercel CLI. Para testar funções localmente, instale a CLI com `npm i -g vercel` e execute `vercel dev`.
-
-## Segurança e direitos
-
-- Não há segredo ou token embutido no código.
-- O motor não baixa nem armazena arquivos de vídeo.
-- Vídeo público não significa autorização automática para redistribuição.
-- Restrições de incorporação, disponibilidade, território e direitos devem ser respeitadas.
-- O catálogo deve ser filtrado e moderado antes de ser exibido aos usuários.
-
-## Implantação
-
-Importe este repositório na Vercel usando as configurações padrão de projeto Node.js. Nenhuma variável secreta é necessária para o teste inicial da consulta pública.
+O comando usa a Vercel CLI.

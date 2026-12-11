@@ -2,41 +2,38 @@
 
 ## Objetivo
 
-Oferecer um único serviço de descoberta e normalização de metadados públicos do Dailymotion para vários PWAs, sem acoplar a lógica de cada aplicativo à API de origem.
+Oferecer um serviço independente de descoberta e normalização de metadados públicos do Dailymotion para vários PWAs.
 
 ## Fluxo
 
 1. O PWA chama `/api/videos?q=...`.
 2. A função serverless valida método e parâmetros.
-3. O servidor consulta `https://api.dailymotion.com/videos`.
+3. O servidor consulta a API pública Legacy do Dailymotion.
 4. A resposta é normalizada para um contrato estável.
-5. O PWA apresenta o card e, após ação do usuário, pode abrir o player oficial incorporado.
+5. O PWA apresenta os cards.
+6. Ao tocar em um card, o navegador abre a página original do vídeo em nova aba.
 
 ## Contrato do card
 
-- `id`: identificador do vídeo no Dailymotion.
-- `title`: título retornado pela plataforma.
-- `duration`: duração em segundos, quando fornecida.
-- `url`: URL original.
-- `thumbnail`: miniatura retornada pela plataforma.
-- `channel`: nome público do canal, quando fornecido.
-- `provider`: sempre `dailymotion`.
-- `embedUrl`: endereço de incorporação sugerido a partir do ID.
+- `id`: identificador do vídeo.
+- `title`: título.
+- `duration`: duração em segundos.
+- `url`: URL original retornada pela plataforma.
+- `thumbnail`: miniatura.
+- `channel`: nome público do canal.
+- `provider`: `dailymotion`.
+- `embedUrl`: campo legado mantido na resposta da API, mas não usado pela interface.
 
-## Limitações conhecidas
+## Limitações
 
-- O teste manual confirmou que a API Legacy respondeu sem credencial no ambiente testado; isso não garante disponibilidade ou estabilidade futura.
-- O parâmetro `total` observado no teste foi 1000. Não interpretar como total global de vídeos da plataforma.
 - Resultados de busca podem incluir trechos, trailers e vídeos curtos; duração não comprova que um conteúdo seja completo.
-- A consulta de metadados não comprova que o vídeo permita incorporação ou esteja disponível em todos os países.
-- O player oficial ainda precisa de teste real em navegador e PWA.
-- A API v2 e os requisitos de autenticação devem ser avaliados separadamente.
+- A consulta de metadados não comprova disponibilidade, direitos ou permissão de incorporação.
+- A reprodução é delegada à página original do Dailymotion; não é feita dentro do PWA.
+- A API Legacy pode sofrer alterações ou limites impostos pelo provedor.
 
 ## Próximas evoluções
 
-1. Validar implantação e CORS.
-2. Validar player incorporado para vídeos públicos elegíveis.
-3. Criar filtros editoriais sem afirmar direitos ou completude automaticamente.
-4. Adicionar cache persistente e deduplicação por ID.
-5. Criar tarefas incrementais de atualização e monitoramento de disponibilidade.
-6. Documentar limites de uso e política de respeito às regras do Dailymotion.
+1. Validar abertura externa em Android e desktop.
+2. Adicionar cache persistente e deduplicação por ID.
+3. Criar filtros editoriais.
+4. Implementar atualização incremental.

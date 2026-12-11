@@ -5,14 +5,9 @@ const message = document.querySelector("#message");
 const count = document.querySelector("#result-count");
 const loadMore = document.querySelector("#load-more");
 const searchButton = document.querySelector("#search-button");
-const dialog = document.querySelector("#player-dialog");
-const playerFrame = document.querySelector("#player-frame");
-const playerTitle = document.querySelector("#player-title");
-const closePlayer = document.querySelector("#close-player");
 
 let currentQuery = "";
 let currentPage = 1;
-let hasMore = false;
 let busy = false;
 
 function formatDuration(seconds) {
@@ -32,11 +27,15 @@ function showMessage(text, isError = false) {
 }
 
 function makeCard(video) {
-  const card = document.createElement("article");
+  // Build the destination from the provider video ID, rather than trusting arbitrary URLs.
+  if (!video.id || !/^[a-zA-Z0-9]+$/.test(video.id)) return null;
+
+  const card = document.createElement("a");
   card.className = "video-card";
-  card.tabIndex = 0;
-  card.setAttribute("role", "button");
-  card.setAttribute("aria-label", `Reproduzir ${video.title || "vídeo"}`);
+  card.href = `https://www.dailymotion.com/video/${encodeURIComponent(video.id)}`;
+  card.target = "_blank";
+  card.rel = "noopener noreferrer";
+  card.setAttribute("aria-label", `Abrir ${video.title || "vídeo"} no Dailymotion em nova aba`);
 
   const thumb = document.createElement("div");
   thumb.className = "thumb";
@@ -65,34 +64,10 @@ function makeCard(video) {
   channel.textContent = video.channel ? `Por ${video.channel}` : "Dailymotion";
   const play = document.createElement("span");
   play.className = "play-label";
-  play.textContent = "▶ Assistir";
+  play.textContent = "↗ Abrir no Dailymotion";
   body.append(title, channel, play);
   card.append(thumb, body);
-
-  const open = () => openPlayer(video);
-  card.addEventListener("click", open);
-  card.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      open();
-    }
-  });
   return card;
-}
-
-function openPlayer(video) {
-  if (!video.id || !video.embedUrl) {
-    showMessage("Este resultado não possui identificador para abrir o player.", true);
-    return;
-  }
-  playerTitle.textContent = video.title || "Vídeo do Dailymotion";
-  playerFrame.src = video.embedUrl;
-  dialog.showModal();
-}
-
-function closeDialog() {
-  playerFrame.src = "about:blank";
-  dialog.close();
 }
 
 async function searchVideos({append = false} = {}) {
@@ -128,16 +103,19 @@ async function searchVideos({append = false} = {}) {
     if (!response.ok) throw new Error(data.message || "Falha ao consultar o catálogo.");
 
     const fragment = document.createDocumentFragment();
-    for (const video of data.videos || []) fragment.append(makeCard(video));
+    for (const video of data.videos || []) {
+      const card = makeCard(video);
+      if (card) fragment.append(card);
+    }
     results.append(fragment);
 
     const shown = results.children.length;
     count.textContent = `${shown} exibidos${data.total ? ` · ${data.total} resultados informados` : ""}`;
-    hasMore = Boolean(data.has_more);
+    const hasMore = Boolean(data.has_more);
     currentPage += 1;
     loadMore.hidden = !hasMore;
     showMessage(data.videos?.length
-      ? "Toque em um card para tentar reproduzir pelo player oficial."
+      ? "Toque em um card para abrir o vídeo no site do Dailymotion, em uma nova aba."
       : "Nenhum resultado encontrado para esta pesquisa.");
   } catch (error) {
     showMessage(error.message || "Não foi possível carregar os vídeos.", true);
@@ -158,13 +136,6 @@ document.querySelectorAll("[data-query]").forEach((button) => {
     input.value = button.dataset.query;
     searchVideos();
   });
-});
-closePlayer.addEventListener("click", closeDialog);
-dialog.addEventListener("click", (event) => {
-  if (event.target === dialog) closeDialog();
-});
-dialog.addEventListener("close", () => {
-  playerFrame.src = "about:blank";
 });
 
 searchVideos();
