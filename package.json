@@ -1,0 +1,13 @@
+{
+  "name": "dailymotion-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Motor independente de catálogo público e incorporação oficial do Dailymotion para PWAs.",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "vercel dev"
+  }
+}
