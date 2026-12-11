@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <meta name="description" content="Catálogo experimental de vídeos públicos do Dailymotion.">
+  <title>Dailymotion Engine</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Dailymotion Engine início"><span class="brand-mark">▶</span><span>DAILY<span class="accent">MOTION</span> ENGINE</span></a>
+    <span class="status"><i></i> Catálogo público</span>
+  </header>
+  <main class="shell">
+    <section class="hero">
+      <p class="eyebrow">UM MOTOR · VÁRIOS PWAs</p>
+      <h1>Descubra seu próximo <span class="accent">vídeo.</span></h1>
+      <p class="intro">Pesquise vídeos públicos do Dailymotion e abra os que permitem reprodução incorporada.</p>
+      <form id="search-form" class="search">
+        <label class="sr-only" for="query">Pesquisar vídeos</label>
+        <input id="query" name="q" type="search" placeholder="Ex.: documentários, desenhos, filmes..." value="documentários" maxlength="120" required>
+        <button type="submit" id="search-button">Pesquisar <span>⌕</span></button>
+      </form>
+      <nav class="quick-search" aria-label="Pesquisas rápidas">
+        <button type="button" data-query="documentários">Documentários</button>
+        <button type="button" data-query="desenhos animados">Desenhos</button>
+        <button type="button" data-query="séries">Séries</button>
+        <button type="button" data-query="filmes">Filmes</button>
+      </nav>
+    </section>
+    <section class="results-section">
+      <div class="section-heading">
+        <div><p class="eyebrow">EXPLORAR</p><h2 id="results-title">Vídeos encontrados</h2></div>
+        <span id="result-count" class="result-count" aria-live="polite"></span>
+      </div>
+      <div id="message" class="message" role="status">Preparando o catálogo...</div>
+      <div id="results" class="grid" aria-live="polite"></div>
+      <div class="load-more-wrap"><button id="load-more" class="secondary-button" type="button" hidden>Carregar mais</button></div>
+    </section>
+    <footer><span>DAILYMOTION ENGINE</span><span>Metadados públicos · Reprodução pelo player oficial</span></footer>
+  </main>
+  <dialog id="player-dialog" class="player-dialog">
+    <div class="player-head"><div><p class="eyebrow">REPRODUÇÃO</p><h2 id="player-title">Vídeo</h2></div><button id="close-player" class="close-button" aria-label="Fechar player">×</button></div>
+    <div class="player-frame"><iframe id="player-frame" title="Player oficial do Dailymotion" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <p class="player-note">O vídeo é reproduzido pelo player do Dailymotion. A disponibilidade e a permissão de incorporação dependem do proprietário e da região.</p>
+  </dialog>
+</body>
+</html>
